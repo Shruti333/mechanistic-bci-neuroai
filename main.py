@@ -1,106 +1,69 @@
-import torch
-import torch.nn as nn
-import torch.optim as optim
-from torch.utils.data import DataLoader
-import matplotlib.pyplot as plt
-import seaborn as sns
+"""Entry point: runs the full pipeline and prints a short summary.
 
-from src.data_loader_physio import load_and_preprocess_physionet
-from src.model import EEGTransformer
-from src.sparse_autoencoder import SparseAutoencoder
-from src.interpretability import ActivationPatcher
-from src.closed_loop_controller import AIDrivenAnticipatoryController
-from src.neurorehab_actuator import NeurorehabActuatorInterface
+  python main.py                 # main analysis (poster) + offline extension, subjects 1-20
+  python main.py --skip-extension
+  python main.py --quick         # 1-10 subjects, 3 folds, 15 epochs: checks everything runs (not for the poster)
 
-def plot_visualizations(h_latents, recovery_scores):
-    plt.figure(figsize=(10, 3.5))
-    sample_h = h_latents[0].detach().cpu().numpy()
-    sns.heatmap(sample_h.T, cmap="viridis", cbar=True)
-    plt.title("Sparse Autoencoder Monosemantic Latent Activations", fontsize=11, fontweight='bold')
-    plt.xlabel("Temporal Time Steps", fontsize=10)
-    plt.ylabel("SAE Latent Features", fontsize=10)
-    plt.tight_layout()
-    plt.savefig("sae_latent_heatmap.png", dpi=300)
-    plt.close()
+  Stage                                   Script              Output
+  1-6  decoding, SAE, patching, ablation  run_analysis.py     results/results.json, arrays.npz, 6 figures
+  7    FES replay, drift forecaster,      run_extension.py    results/extension.json, 2 figures
+       tDCS safety stress test
+       safety unit tests                  tests/test_safety.py
+"""
+import argparse, json, os, subprocess, sys
 
-    plt.figure(figsize=(7, 2.5))
-    scores_np = recovery_scores.detach().cpu().numpy()
-    sns.heatmap(scores_np, annot=True, cmap="mako", cbar=True, xticklabels=[f"Class {i}" for i in range(scores_np.shape[1])], yticklabels=["Trial Patching"])
-    plt.title("Causal Activation Patching Recovery Scores", fontsize=11, fontweight='bold')
-    plt.xlabel("Motor Imagery Classes", fontsize=10)
-    plt.ylabel("Intervention", fontsize=10)
-    plt.tight_layout()
-    plt.savefig("causal_patching_heatmap.png", dpi=300)
-    plt.close()
-    print("\nSaved publication-grade visualizations: sae_latent_heatmap.png & causal_patching_heatmap.png")
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def run(cmd):
+    print("\n$ " + " ".join(cmd), flush=True)
+    subprocess.run([sys.executable, *cmd], cwd=HERE, check=True)
+
+
+def summary(out):
+    r = json.load(open(os.path.join(out, "results.json")))
+    d, f, p, a = r["decoding"], r["feature"], r["patching"], r["ablation"]
+    print("\n================ SUMMARY (held-out subjects) ================")
+    print(f"Data: {r['data']['n_subjects']} subjects, {r['data']['n_trials']} trials, left vs right fist imagery")
+    print(f"Decoding (balanced acc, chance 0.50): transformer {d['transformer_mean']:.3f} +/- {d['transformer_sd']:.3f}"
+          f" | CSP+LDA {d['csp_lda_mean']:.3f} +/- {d['csp_lda_sd']:.3f}")
+    print(f"SAE feature {f['index']} (favours {f['favours']}): held-out AUC {f.get('auc_heldout_favoured', f['auc_heldout']):.2f}, "
+          f"window {f['window_s'][0]:.2f}-{f['window_s'][1]:.2f} s, "
+          f"rho(mu) C3 {f['rho_mu_C3']:+.2f} / C4 {f['rho_mu_C4']:+.2f}")
+    print(f"Patching: layer {p['best_layer']}, {p['best_window_s'][0]:.2f}-{p['best_window_s'][1]:.2f} s recovers "
+          f"{p['best_recovery_median']:.2f} of logit diff (control {p['control_recovery_median_same_slice']:.2f})")
+    print(f"Ablation: feature drop {a['drop_feature']:.2f} vs controls {a['drop_controls_mean']:.2f} +/- {a['drop_controls_sd']:.2f}")
+    ext = os.path.join(out, "extension.json")
+    if os.path.exists(ext):
+        e = json.load(open(ext)); fe = e["fes_replay"]; df = e["drift_forecaster"]
+        for nm in ["raw", "calibrated + rest gate"]:
+            fr = fe["at_theta"][nm]
+            print(f"FES replay [{nm}] (theta {fe['theta']}): correct side {fr['correct_side'][0]:.2f}, "
+                  f"wrong side {fr['wrong_side'][0]:.2f}, fires on rest {fr['fire_on_rest'][0]:.2f}")
+        print(f"  calibration ECE {fe['calibration']['ece_raw']:.3f} -> {fe['calibration']['ece_calibrated']:.3f}; "
+              f"rest detector bal. acc {fe['rest_detector']['balanced_acc_mean']:.3f}")
+        print(f"Drift forecaster MAE: LSTM {df['mae_mean']['LSTM']:.3f} vs {df['best_baseline']} "
+              f"{df['mae_mean'][df['best_baseline']]:.3f} (p={df['lstm_vs_best_baseline_wilcoxon_p']:.2f})")
+        s = e["safety_stress_test"]
+        print(f"Safety stress test: FES {s['fes_violations']} / tDCS {s['tdcs_violations']} violations "
+              f"in {s['fes_steps'] + s['tdcs_steps']} random steps")
+    print("Model mechanisms != brain mechanisms: correspondences with EEG physiology are not causal claims about the brain.")
+
 
 def main():
-    print("==================================================================")
-    print("Initializing Closed-Loop Mechanistic NeuroAI & BCI Pipeline")
-    print("==================================================================")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--quick", action="store_true", help="fast check run; numbers are not for the poster")
+    ap.add_argument("--skip-extension", action="store_true")
+    ap.add_argument("--out", default=None)
+    args = ap.parse_args()
+    out = args.out or ("results_quick" if args.quick else "results")
+    extra = ["--subjects", "1-10", "--folds", "3", "--epochs", "15"] if args.quick else []
+    run(["tests/test_safety.py"])
+    run(["run_analysis.py", "--out", out, *extra])
+    if not args.skip_extension:
+        run(["run_extension.py", "--out", out, *extra])
+    summary(out)
 
-    dataset = load_and_preprocess_physionet(filepath="src/S001R04.edf")
-    train_loader = DataLoader(dataset, batch_size=8, shuffle=True)
-    sample_x, _ = dataset[0]
-    n_channels, n_times = sample_x.shape[0], sample_x.shape[1]
-
-    model = EEGTransformer(n_channels=n_channels, n_times=n_times, n_classes=3, d_model=64)
-    sae = SparseAutoencoder(d_model=64, expansion_factor=4)
-    ai_controller = AIDrivenAnticipatoryController(target_feature_idx=12)
-    actuator = NeurorehabActuatorInterface()
-    patcher = ActivationPatcher(model)
-
-    print("\n[Step 1/3] Training EEG Transformer Encoder...")
-    criterion = nn.CrossEntropyLoss()
-    optimizer = optim.AdamW(model.parameters(), lr=1e-3)
-    model.train()
-    for inputs, labels in train_loader:
-        optimizer.zero_grad()
-        loss = criterion(model(inputs), labels)
-        loss.backward()
-        optimizer.step()
-
-    print("\n[Step 2/3] Extracting Residual Stream & Training SAE...")
-    model.eval()
-    with torch.no_grad():
-        all_inputs, _ = next(iter(train_loader))
-        x_proj = model.channel_projection(all_inputs.transpose(1, 2)) + model.pos_embedding[:, :all_inputs.size(2), :]
-        res_stream = model.transformer_encoder(x_proj)
-
-    sae_optimizer = optim.Adam(sae.parameters(), lr=1e-3)
-    for _ in range(10):
-        sae_optimizer.zero_grad()
-        recon, h = sae(res_stream)
-        loss, _, _ = sae.compute_loss(res_stream, recon, h)
-        loss.backward()
-        sae_optimizer.step()
-
-    _, h_latents = sae(res_stream)
-    _, _, recovery_scores = patcher.causal_patching_experiment(all_inputs[0:1], all_inputs[1:2], "layer_0")
-    plot_visualizations(h_latents, recovery_scores)
-
-    print("\n[Step 3/3] Executing AI-Driven Closed-Loop Neurorehabilitation Stream...")
-    print("-" * 95)
-    with torch.no_grad():
-        for idx, (inputs, _) in enumerate(train_loader):
-            if idx >= 6:
-                break
-            logits = model(inputs)
-            x_p = model.channel_projection(inputs.transpose(1, 2)) + model.pos_embedding[:, :inputs.size(2), :]
-            r_stream = model.transformer_encoder(x_p)
-            _, s_latents = sae(r_stream)
-
-            decision = ai_controller.evaluate_and_adapt(logits, s_latents)
-            rehab = actuator.compute_rehab_action(decision)
-
-            print(f"Frame {idx+1} | Class: {decision['predicted_class']} "
-                  f"| Conf: {decision['intent_confidence']:.2f} "
-                  f"| AI Risk: {decision['ai_fatigue_risk']} "
-                  f"| tDCS: {decision['adaptive_tDCS_mA']}mA "
-                  f"| FES: {rehab['FES_amplitude_mA']}mA "
-                  f"| Status: {decision['status']}")
-    print("-" * 95)
-    print("Pipeline Execution Completed Successfully.")
 
 if __name__ == "__main__":
     main()

@@ -25,3 +25,14 @@ class SparseAutoencoder(nn.Module):
         sparsity_loss = l1_coefficient * torch.sum(torch.abs(h), dim=-1).mean()
         total_loss = recon_loss + sparsity_loss
         return total_loss, recon_loss, sparsity_loss
+
+    def encode(self, x):
+        return F.relu(torch.matmul(x - self.b_dec, self.W_enc) + self.b_enc)
+
+    def decode(self, h):
+        return torch.matmul(h, self.W_dec) + self.b_dec
+
+    @torch.no_grad()
+    def normalize_decoder(self):
+        """Unit-norm decoder directions, so the L1 penalty can't be dodged by shrinking h."""
+        self.W_dec.div_(self.W_dec.norm(dim=-1, keepdim=True).clamp_min(1e-8))

@@ -1,0 +1,324 @@
+{
+  "config": {
+    "subjects": "1-20",
+    "folds": 5,
+    "epochs": 40,
+    "d_model": 64,
+    "n_layers": 2,
+    "l1": 0.001,
+    "frontend": "power",
+    "align": "ea",
+    "seed": 0,
+    "out": "results"
+  },
+  "data": {
+    "dataset": "PhysioNet EEGMMIDB v1.0.0 (Schalk et al., 2004)",
+    "runs": [
+      4,
+      8,
+      12
+    ],
+    "classes": [
+      "left fist imagery (T1)",
+      "right fist imagery (T2)"
+    ],
+    "n_subjects": 20,
+    "n_trials": 900,
+    "n_left": 455,
+    "n_right": 445,
+    "n_channels": 64,
+    "sfreq": 160.0,
+    "window_s": [
+      0.5,
+      2.5
+    ],
+    "band_hz": [
+      8,
+      30
+    ],
+    "alignment": "per-subject Euclidean alignment (He & Wu 2019), label-free"
+  },
+  "decoding": {
+    "split": "5-fold leave-subjects-out (GroupKFold)",
+    "metric": "balanced accuracy",
+    "chance": 0.5,
+    "transformer_mean": 0.6066752526364153,
+    "transformer_sd": 0.0502954091992364,
+    "csp_lda_mean": 0.6331896763064325,
+    "csp_lda_sd": 0.049302059040237364,
+    "transformer_folds": [
+      0.5878503518952958,
+      0.6284584980237153,
+      0.5611111111111111,
+      0.6944444444444444,
+      0.5615118577075099
+    ],
+    "csp_lda_folds": [
+      0.6384121496481048,
+      0.6329051383399209,
+      0.5555555555555556,
+      0.7111111111111111,
+      0.6279644268774703
+    ],
+    "confusion_transformer": [
+      [
+        296,
+        159
+      ],
+      [
+        195,
+        250
+      ]
+    ],
+    "confusion_csp_lda": [
+      [
+        285,
+        170
+      ],
+      [
+        160,
+        285
+      ]
+    ],
+    "confusion_note": "rows = true (left, right), cols = predicted; pooled over held-out folds"
+  },
+  "model": {
+    "frontend": "power",
+    "n_tokens": 17,
+    "token_step_s": 0.10000000000000009,
+    "description": "temporal conv (25 samples) + spatial conv (40 filters) -> square -> 0.2 s mean pool, 0.1 s step -> log = band-power tokens -> 2-layer transformer encoder, mean-pooled, linear readout"
+  },
+  "sae": {
+    "layer": "residual stream after layer 2 (final)",
+    "d_sae": 256,
+    "expansion": 4,
+    "l1": 0.001,
+    "fve_heldout": 0.8962592482566833,
+    "mean_L0_heldout": 27.888561248779297,
+    "alive_frac": 0.66015625
+  },
+  "feature": {
+    "index": 80,
+    "favours": "left",
+    "auc_train": 0.0,
+    "auc_heldout": 0.38263983207803437,
+    "auc_heldout_favoured": 0.6173601679219656,
+    "auc_note": "auc_* use right as positive class; *_favoured is oriented to the favoured class",
+    "peak_time_s": 2.2718749999999996,
+    "window_s": [
+      0.7718750000000001,
+      2.2718749999999996
+    ],
+    "rho_mu_top": [
+      [
+        "T10",
+        0.19
+      ],
+      [
+        "TP7",
+        0.1
+      ],
+      [
+        "F8",
+        0.1
+      ],
+      [
+        "T8",
+        0.09
+      ],
+      [
+        "FC5",
+        0.09
+      ]
+    ],
+    "rho_beta_top": [
+      [
+        "T10",
+        0.17
+      ],
+      [
+        "Fp2",
+        0.15
+      ],
+      [
+        "AF4",
+        0.15
+      ],
+      [
+        "AF7",
+        0.13
+      ],
+      [
+        "F8",
+        0.12
+      ]
+    ],
+    "rho_mu_C3": 0.0292699158487589,
+    "rho_mu_C4": 0.019603317363448457,
+    "rho_beta_C3": 0.043384221870932535,
+    "rho_beta_C4": 0.033284605962005366
+  },
+  "patching": {
+    "n_pairs": 44,
+    "direction": "clean=right-imagery trial, corrupted=left-imagery trial",
+    "metric": "recovery of logit difference (right-left); 1=full, 0=none",
+    "control": "donor = another left-imagery trial",
+    "best_layer": 2,
+    "best_window_s": [
+      0.871875,
+      0.971875
+    ],
+    "best_recovery_median": 0.0652657113969326,
+    "control_recovery_median_same_slice": 0.0027596066938713193,
+    "recovery_median": [
+      [
+        0.012,
+        0.008,
+        0.021,
+        0.023,
+        0.016,
+        0.012,
+        0.025,
+        0.011,
+        0.006,
+        0.01,
+        0.012,
+        0.003,
+        0.016,
+        0.019,
+        0.017,
+        0.018,
+        0.017
+      ],
+      [
+        0.059,
+        0.062,
+        0.063,
+        0.062,
+        0.061,
+        0.057,
+        0.06,
+        0.058,
+        0.059,
+        0.059,
+        0.059,
+        0.058,
+        0.059,
+        0.06,
+        0.058,
+        0.058,
+        0.059
+      ],
+      [
+        0.061,
+        0.064,
+        0.065,
+        0.065,
+        0.064,
+        0.059,
+        0.061,
+        0.061,
+        0.06,
+        0.063,
+        0.061,
+        0.056,
+        0.061,
+        0.064,
+        0.06,
+        0.062,
+        0.061
+      ]
+    ],
+    "control_median": [
+      [
+        -0.004,
+        -0.001,
+        0.002,
+        0.0,
+        -0.004,
+        0.008,
+        0.005,
+        0.002,
+        -0.003,
+        -0.001,
+        -0.001,
+        0.008,
+        0.002,
+        0.001,
+        0.011,
+        0.003,
+        0.001
+      ],
+      [
+        0.0,
+        0.001,
+        0.002,
+        0.001,
+        -0.0,
+        0.003,
+        0.001,
+        -0.001,
+        0.001,
+        0.001,
+        0.001,
+        0.002,
+        0.001,
+        0.001,
+        0.002,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.001,
+        0.003,
+        0.001,
+        0.0,
+        0.002,
+        0.001,
+        -0.001,
+        0.001,
+        0.002,
+        0.001,
+        0.003,
+        0.001,
+        0.001,
+        0.002,
+        0.001,
+        0.001
+      ]
+    ],
+    "window_edges_s": [
+      0.671875,
+      0.7718750000000001,
+      0.871875,
+      0.971875,
+      1.071875,
+      1.171875,
+      1.271875,
+      1.371875,
+      1.471875,
+      1.571875,
+      1.671875,
+      1.771875,
+      1.871875,
+      1.971875,
+      2.0718750000000004,
+      2.171875,
+      2.2718749999999996,
+      2.3718749999999997
+    ]
+  },
+  "ablation": {
+    "n_trials": 62,
+    "feature": 80,
+    "target_logit_diff_baseline_mean": 5.963028430938721,
+    "drop_feature": 1.1911901235580444,
+    "drop_controls_mean": 0.07782880961894989,
+    "drop_controls_sd": 0.2563004493713379,
+    "flip_rate_feature": 0.0,
+    "flip_rate_controls_mean": 0.0,
+    "n_controls": 20,
+    "control_rule": "20 alive features closest in mean activation"
+  }
+}

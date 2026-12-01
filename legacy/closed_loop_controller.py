@@ -23,7 +23,6 @@ class AIDrivenAnticipatoryController:
         self.current_tdcs_mA = 0.0
 
     def evaluate_and_adapt(self, intent_logits, sae_latents):
-        # Store batch mean of latent states for trajectory tracking
         self.history_buffer.append(sae_latents.detach().cpu())
         if len(self.history_buffer) > 5:
             self.history_buffer.pop(0)
@@ -32,26 +31,22 @@ class AIDrivenAnticipatoryController:
         if len(self.history_buffer) == 5:
             sequence_tensor = torch.cat(self.history_buffer, dim=1)
             with torch.no_grad():
-                ai_risk_score = self.forecaster(sequence_tensor).mean().item()
+                ai_risk_score = self.forecaster(sequence_tensor).item()
 
         probs = torch.softmax(intent_logits, dim=-1)
         max_prob, predicted_class = torch.max(probs, dim=-1)
-        
-        # Safely convert batch tensors to scalars using mean or first element
-        mean_confidence = max_prob.mean().item()
-        primary_class = predicted_class[0].item()
         
         status = "AI_MONITORING_OPTIMAL"
         if ai_risk_score > 0.70:
             self.current_tdcs_mA = min(2.0, self.current_tdcs_mA + 0.4)
             status = "AI_ANTICIPATORY_BOOST_ENGAGED"
-        elif ai_risk_score < 0.30 and mean_confidence > 0.80:
+        elif ai_risk_score < 0.30 and max_prob.item() > 0.80:
             self.current_tdcs_mA = max(0.0, self.current_tdcs_mA - 0.2)
             status = "AI_OPTIMIZED_HOMEOSTASIS"
 
         return {
-            "predicted_class": primary_class,
-            "intent_confidence": round(mean_confidence, 3),
+            "predicted_class": predicted_class.item(),
+            "intent_confidence": max_prob.item(),
             "ai_fatigue_risk": round(ai_risk_score, 3),
             "adaptive_tDCS_mA": round(self.current_tdcs_mA, 3),
             "status": status
