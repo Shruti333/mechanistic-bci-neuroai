@@ -1,0 +1,99 @@
+{
+  "layer": "residual stream after layer 1",
+  "fold": 1,
+  "d_sae": 256,
+  "l1": 0.001,
+  "fve_heldout": 0.9399239420890808,
+  "mean_L0_heldout": 36.91913986206055,
+  "alive_frac": 0.90234375,
+  "superposition": {
+    "residual_dims_selectivity_median": 0.1486488302705027,
+    "residual_dims_selectivity_max": 0.1910632845610043,
+    "sae_features_selectivity_median": 0.10455437382959853,
+    "sae_features_selectivity_max": 0.17946902972035805,
+    "kbest_ks": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32,
+      64
+    ],
+    "kbest_balanced_acc": {
+      "residual": [
+        0.6235003180804072,
+        0.6318510487693425,
+        0.6350116928149667,
+        0.6349534527404195,
+        0.6307489673586781,
+        0.6315889684338796,
+        0.6454209861388622
+      ],
+      "pca": [
+        0.6328948901054594,
+        0.6318219287320688,
+        0.6328366500309119,
+        0.6275883233130539,
+        0.6276756834248748,
+        0.6286321646491708,
+        0.6378811364878547
+      ],
+      "sae": [
+        0.6255499207038985,
+        0.6265691220084761,
+        0.6356478536292527,
+        0.6356478536292527,
+        0.6411582606825736,
+        0.6360555341510836,
+        0.6379684965996757
+      ]
+    },
+    "decoder_mean_abs_cos": 0.2516116797924042,
+    "random_mean_abs_cos": 0.09973557010035818,
+    "features_per_dim_median": 41.59095764160156,
+    "n_alive_features": 231
+  },
+  "feature": {
+    "index": 193,
+    "favours": "right",
+    "auc_train": 0.9999994265025776,
+    "auc_heldout_favoured": 0.679469029720358,
+    "window_s": [
+      0.671875,
+      2.2718749999999996
+    ],
+    "location_8_30Hz": {
+      "central_mean_abs_rho": 0.03577751084714645,
+      "edge_mean_abs_rho": 0.04698013870965561,
+      "top_electrode": "AF8",
+      "top_rho": 0.10941120990272922,
+      "top_is_edge": true
+    },
+    "location_mu": {
+      "central_mean_abs_rho": 0.04146302146872633,
+      "edge_mean_abs_rho": 0.03004370540325426,
+      "top_electrode": "T10",
+      "top_rho": -0.06926138238013946,
+      "top_is_edge": true
+    },
+    "location_beta": {
+      "central_mean_abs_rho": 0.0337179597404785,
+      "edge_mean_abs_rho": 0.04677271314946544,
+      "top_electrode": "AF8",
+      "top_rho": 0.11331536967075581,
+      "top_is_edge": true
+    },
+    "rho_mu_C3": -0.0672285171553689,
+    "rho_mu_C4": -0.04221276018215555
+  },
+  "ablation": {
+    "n_trials": 320,
+    "target_logit_diff_baseline_mean": 6.60983419418335,
+    "drop_feature": 0.08990390598773956,
+    "drop_controls_mean": 5.39284577826038e-05,
+    "drop_controls_sd": 0.015588093870981206,
+    "flip_rate_feature": 0.003125
+  },
+  "note": "Same fold-1 model, data and settings as the layer-2 SAE in results.json."
+}

@@ -1,9 +1,10 @@
-"""Randomised stress tests for the FES and tDCS safety layers (used by tests/ and run_extension.py)."""
+"""Randomised stress tests for the FES, orthosis and tDCS safety layers (used by tests/ and run_extension.py)."""
 import math
 import random
 
 from src.fes_controller import FESLimits, FESSettings, SafeFESController, check_fes_log
 from src.tdcs_safety import TDCSLimits, SafeTDCS, check_tdcs_trace
+from src.orthosis_controller import OrthosisLimits, SafeOrthosisController, check_orthosis_trace
 
 
 def fuzz_fes(n_sessions=200, steps=300, seed=0):
@@ -43,4 +44,21 @@ def fuzz_tdcs(n_sessions=200, steps=500, seed=0):
         total += len(trace); peak = max(peak, max(t[2] for t in trace)); ended += d.stopped_reason == "session limit"
         bad += [(k, *b) for b in check_tdcs_trace(trace, lim)]
     fuzz_tdcs.stats = dict(peak_mA=peak, sessions_reaching_time_limit=ended)
+    return total, bad
+
+
+def fuzz_orthosis(n_sessions=200, steps=500, seed=0):
+    rng = random.Random(seed); total, bad = 0, []
+    for k in range(n_sessions):
+        lim = OrthosisLimits(); c = SafeOrthosisController(lim, theta=rng.uniform(0.5, 0.95), gamma=rng.uniform(0, 1))
+        trace = []
+        for _ in range(steps):
+            dt = rng.choice([0.01, 0.1, 0.25, rng.uniform(0.001, 5)])
+            p = rng.choice([rng.random(), 0.0, 1.0, float("nan")])
+            if rng.random() < 0.002:
+                c.emergency_stop()
+            o = c.step(dt, p, rng.choice([rng.random(), float("nan"), 1.0]))
+            trace.append((dt, o["level"], o["side"]))
+        total += steps
+        bad += [(k, *b) for b in check_orthosis_trace(trace, lim)]
     return total, bad

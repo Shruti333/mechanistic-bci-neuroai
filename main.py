@@ -1,13 +1,21 @@
 """Entry point: runs the full pipeline and prints a short summary.
 
-  python main.py                 # main analysis (poster) + offline extension, subjects 1-20
+  python main.py                 # main analysis (poster) + offline extension, all usable subjects (104)
   python main.py --skip-extension
   python main.py --quick         # 1-10 subjects, 3 folds, 15 epochs: checks everything runs (not for the poster)
 
   Stage                                   Script              Output
-  1-6  decoding, SAE, patching, ablation  run_analysis.py     results/results.json, arrays.npz, 6 figures
-  7    FES replay, drift forecaster,      run_extension.py    results/extension.json, 2 figures
-       tDCS safety stress test
+  1-9  decoding, SAE, patching, ablation, run_analysis.py     results/results.json, arrays.npz, 8 figures
+       superposition, feature consistency
+       across folds, ICA artifact control
+  10   FES replay, drift forecaster,      run_extension.py    results/extension.json, 3 figures
+       safety stress test, simulated
+       real-time closed loop
+  +    layer-1 SAE (superposition check,  run_sae_layer1.py   results/sae_layer1.json, 1 figure
+       feature, ablation)
+  +    ablation variants, SAE fidelity,   run_mech_extras.py  results/mech_extras.json, 3 figures
+       logit lens + per-head patching,
+       feature dashboard
        safety unit tests                  tests/test_safety.py
 """
 import argparse, json, os, subprocess, sys
@@ -33,6 +41,32 @@ def summary(out):
     print(f"Patching: layer {p['best_layer']}, {p['best_window_s'][0]:.2f}-{p['best_window_s'][1]:.2f} s recovers "
           f"{p['best_recovery_median']:.2f} of logit diff (control {p['control_recovery_median_same_slice']:.2f})")
     print(f"Ablation: feature drop {a['drop_feature']:.2f} vs controls {a['drop_controls_mean']:.2f} +/- {a['drop_controls_sd']:.2f}")
+    sp = r.get("superposition")
+    if sp:
+        kb = sp["kbest_balanced_acc"]
+        print(f"Superposition: selectivity median residual dims {sp['residual_dims_selectivity_median']:.3f} vs SAE features "
+              f"{sp['sae_features_selectivity_median']:.3f}; k=1 unit decoding SAE {kb['sae'][0]:.3f} / residual {kb['residual'][0]:.3f}")
+    fc = r.get("feature_consistency")
+    if fc:
+        print(f"Feature consistency over {len(fc['folds'])} folds: top electrode at edge in {fc['n_folds_top_electrode_edge']}, "
+              f"topography similarity {fc['topography_similarity_mean']:.2f}, time-course similarity {fc['timecourse_similarity_mean']:.2f}")
+    ac = r.get("artifact_control")
+    if ac:
+        print("ICA re-test, feature AUC raw -> cleaned: " + ", ".join(f"{a:.2f}->{b:.2f}" for a, b in zip(ac["feature_auc_raw"], ac["feature_auc_ica"])))
+    l1p = os.path.join(out, "sae_layer1.json")
+    if os.path.exists(l1p):
+        l1 = json.load(open(l1p)); s1 = l1["superposition"]
+        print(f"Layer-1 SAE: selectivity median residual {s1['residual_dims_selectivity_median']:.3f} vs SAE "
+              f"{s1['sae_features_selectivity_median']:.3f}; feature {l1['feature']['index']} AUC "
+              f"{l1['feature']['auc_heldout_favoured']:.2f}, ablation {l1['ablation']['drop_feature']:.2f} vs "
+              f"{l1['ablation']['drop_controls_mean']:.2f} +/- {l1['ablation']['drop_controls_sd']:.2f}")
+    mxp = os.path.join(out, "mech_extras.json")
+    if os.path.exists(mxp):
+        mx = json.load(open(mxp)); av = mx["ablation_variants"]
+        print("Ablation variants (feature vs controls): " + ", ".join(
+            f"{v} {av[v]['drop_feature']:.2f} vs {av[v]['drop_controls_mean']:.2f} +/- {av[v]['drop_controls_sd']:.2f}" for v in ["zero", "mean", "resample"]))
+        print(f"SAE fidelity: CE recovered {mx['sae_fidelity']['ce_recovered']:.2f}, bal. acc {mx['sae_fidelity']['bacc_sae']:.3f} "
+              f"(clean {mx['sae_fidelity']['bacc_clean']:.3f}); logit lens {mx['logit_lens']}")
     ext = os.path.join(out, "extension.json")
     if os.path.exists(ext):
         e = json.load(open(ext)); fe = e["fes_replay"]; df = e["drift_forecaster"]
@@ -47,6 +81,12 @@ def summary(out):
         s = e["safety_stress_test"]
         print(f"Safety stress test: FES {s['fes_violations']} / tDCS {s['tdcs_violations']} violations "
               f"in {s['fes_steps'] + s['tdcs_steps']} random steps")
+        rt = e.get("realtime_sim")
+        if rt:
+            print(f"Real-time sim ({rt['n_subjects']} subjects, {rt['stream_minutes_total']:.0f} min): window bal. acc "
+                  f"{rt['window_balanced_acc'][0]:.3f}; FES correct-only {rt['fes_trials_correct_only'][0]:.2f}, any wrong "
+                  f"{rt['fes_trials_any_wrong'][0]:.2f} of trials, {rt['fes_false_activations_per_rest_min'][0]:.2f} false/rest-min; "
+                  f"step latency {rt['step_latency_ms_median']:.1f} ms; violations {rt['safety_violations']}")
     print("Model mechanisms != brain mechanisms: correspondences with EEG physiology are not causal claims about the brain.")
 
 
@@ -60,6 +100,8 @@ def main():
     extra = ["--subjects", "1-10", "--folds", "3", "--epochs", "15"] if args.quick else []
     run(["tests/test_safety.py"])
     run(["run_analysis.py", "--out", out, *extra])
+    run(["run_sae_layer1.py", "--out", out])
+    run(["run_mech_extras.py", "--out", out])
     if not args.skip_extension:
         run(["run_extension.py", "--out", out, *extra])
     summary(out)

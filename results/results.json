@@ -1,6 +1,7 @@
 {
   "config": {
-    "subjects": "1-20",
+    "subjects": "1-109",
+    "exclude": "88,89,92,100,104",
     "folds": 5,
     "epochs": 40,
     "d_model": 64,
@@ -8,6 +9,7 @@
     "l1": 0.001,
     "frontend": "power",
     "align": "ea",
+    "no_artifact_control": false,
     "seed": 0,
     "out": "results"
   },
@@ -22,10 +24,18 @@
       "left fist imagery (T1)",
       "right fist imagery (T2)"
     ],
-    "n_subjects": 20,
-    "n_trials": 900,
-    "n_left": 455,
-    "n_right": 445,
+    "n_subjects": 104,
+    "excluded_subjects": [
+      88,
+      89,
+      92,
+      100,
+      104
+    ],
+    "exclusion_reason": "recording irregularities commonly excluded in EEGMMIDB studies (pre-specified)",
+    "n_trials": 4680,
+    "n_left": 2360,
+    "n_right": 2320,
     "n_channels": 64,
     "sfreq": 160.0,
     "window_s": [
@@ -42,42 +52,42 @@
     "split": "5-fold leave-subjects-out (GroupKFold)",
     "metric": "balanced accuracy",
     "chance": 0.5,
-    "transformer_mean": 0.6066752526364153,
-    "transformer_sd": 0.0502954091992364,
-    "csp_lda_mean": 0.6331896763064325,
-    "csp_lda_sd": 0.049302059040237364,
+    "transformer_mean": 0.6563671281705249,
+    "transformer_sd": 0.032542778126936324,
+    "csp_lda_mean": 0.6914739548992973,
+    "csp_lda_sd": 0.020532338257066428,
     "transformer_folds": [
-      0.5878503518952958,
-      0.6284584980237153,
-      0.5611111111111111,
-      0.6944444444444444,
-      0.5615118577075099
+      0.6324916895893626,
+      0.611663292363923,
+      0.6768309070548713,
+      0.6564418002455044,
+      0.7044079515989629
     ],
     "csp_lda_folds": [
-      0.6384121496481048,
-      0.6329051383399209,
-      0.5555555555555556,
-      0.7111111111111111,
-      0.6279644268774703
+      0.695933050794305,
+      0.6560629949475042,
+      0.7090145576707727,
+      0.6834069547609021,
+      0.7129522163230029
     ],
     "confusion_transformer": [
       [
-        296,
-        159
+        1559,
+        801
       ],
       [
-        195,
-        250
+        810,
+        1510
       ]
     ],
     "confusion_csp_lda": [
       [
-        285,
-        170
+        1655,
+        705
       ],
       [
-        160,
-        285
+        739,
+        1581
       ]
     ],
     "confusion_note": "rows = true (left, right), cols = predicted; pooled over held-out folds"
@@ -93,199 +103,208 @@
     "d_sae": 256,
     "expansion": 4,
     "l1": 0.001,
-    "fve_heldout": 0.8962592482566833,
-    "mean_L0_heldout": 27.888561248779297,
-    "alive_frac": 0.66015625
+    "fve_heldout": 0.9372603297233582,
+    "mean_L0_heldout": 35.5573616027832,
+    "alive_frac": 0.9140625
   },
   "feature": {
-    "index": 80,
+    "index": 178,
     "favours": "left",
-    "auc_train": 0.0,
-    "auc_heldout": 0.38263983207803437,
-    "auc_heldout_favoured": 0.6173601679219656,
+    "selection": "training subjects only: largest |AUC-0.5|, ties broken by |Cohen's d| (the model separates its own training trials almost perfectly, so AUC ties are common)",
+    "n_features_tied_at_max_train_auc": 1,
+    "auc_train": 3.727733245702973e-06,
+    "auc_heldout": 0.3348759486412143,
+    "auc_heldout_favoured": 0.6651240513587857,
     "auc_note": "auc_* use right as positive class; *_favoured is oriented to the favoured class",
-    "peak_time_s": 2.2718749999999996,
+    "peak_time_s": 0.871875,
     "window_s": [
-      0.7718750000000001,
+      0.671875,
       2.2718749999999996
     ],
     "rho_mu_top": [
       [
-        "T10",
-        0.19
+        "POz",
+        0.06
       ],
       [
-        "TP7",
-        0.1
+        "CP3",
+        0.06
       ],
       [
-        "F8",
-        0.1
+        "C3",
+        0.06
       ],
       [
-        "T8",
-        0.09
+        "PO3",
+        0.06
       ],
       [
-        "FC5",
-        0.09
+        "PO8",
+        0.06
       ]
     ],
     "rho_beta_top": [
       [
-        "T10",
-        0.17
-      ],
-      [
-        "Fp2",
-        0.15
+        "AF8",
+        -0.14
       ],
       [
         "AF4",
-        0.15
+        -0.12
       ],
       [
-        "AF7",
-        0.13
+        "F4",
+        -0.12
       ],
       [
-        "F8",
-        0.12
+        "Fp2",
+        -0.11
+      ],
+      [
+        "F6",
+        -0.11
       ]
     ],
-    "rho_mu_C3": 0.0292699158487589,
-    "rho_mu_C4": 0.019603317363448457,
-    "rho_beta_C3": 0.043384221870932535,
-    "rho_beta_C4": 0.033284605962005366
+    "rho_mu_C3": 0.06296180258421,
+    "rho_mu_C4": 0.03439699367765957,
+    "rho_beta_C3": 0.023976177025733056,
+    "rho_beta_C4": -0.015210913915726643,
+    "location_8_30Hz": {
+      "central_mean_abs_rho": 0.027191271941406765,
+      "edge_mean_abs_rho": 0.05434086311698178,
+      "top_electrode": "AF8",
+      "top_rho": -0.13655540985301062,
+      "top_is_edge": true
+    }
   },
   "patching": {
-    "n_pairs": 44,
+    "n_pairs": 50,
     "direction": "clean=right-imagery trial, corrupted=left-imagery trial",
     "metric": "recovery of logit difference (right-left); 1=full, 0=none",
     "control": "donor = another left-imagery trial",
     "best_layer": 2,
     "best_window_s": [
-      0.871875,
-      0.971875
+      1.071875,
+      1.171875
     ],
-    "best_recovery_median": 0.0652657113969326,
-    "control_recovery_median_same_slice": 0.0027596066938713193,
+    "best_recovery_median": 0.06574517861008644,
+    "control_recovery_median_same_slice": 0.0008779874769970775,
     "recovery_median": [
       [
-        0.012,
-        0.008,
-        0.021,
-        0.023,
-        0.016,
-        0.012,
-        0.025,
-        0.011,
-        0.006,
-        0.01,
-        0.012,
-        0.003,
-        0.016,
+        0.026,
         0.019,
-        0.017,
-        0.018,
-        0.017
+        0.023,
+        0.034,
+        0.035,
+        0.026,
+        0.019,
+        0.029,
+        0.023,
+        0.019,
+        0.01,
+        0.026,
+        0.033,
+        0.032,
+        0.028,
+        0.016,
+        0.034
       ],
       [
-        0.059,
-        0.062,
         0.063,
-        0.062,
-        0.061,
-        0.057,
-        0.06,
-        0.058,
-        0.059,
-        0.059,
-        0.059,
-        0.058,
-        0.059,
-        0.06,
-        0.058,
-        0.058,
-        0.059
-      ],
-      [
-        0.061,
         0.064,
-        0.065,
-        0.065,
-        0.064,
-        0.059,
         0.061,
-        0.061,
-        0.06,
         0.063,
+        0.065,
         0.061,
+        0.059,
+        0.06,
+        0.061,
+        0.059,
         0.056,
-        0.061,
-        0.064,
+        0.058,
         0.06,
-        0.062,
-        0.061
+        0.059,
+        0.06,
+        0.06,
+        0.06
+      ],
+      [
+        0.063,
+        0.063,
+        0.06,
+        0.063,
+        0.066,
+        0.061,
+        0.059,
+        0.061,
+        0.061,
+        0.06,
+        0.056,
+        0.059,
+        0.06,
+        0.06,
+        0.061,
+        0.06,
+        0.059
       ]
     ],
     "control_median": [
       [
+        -0.007,
+        0.003,
+        0.006,
+        0.018,
+        0.012,
         -0.004,
+        -0.002,
+        0.009,
         -0.001,
-        0.002,
-        0.0,
+        -0.005,
         -0.004,
-        0.008,
-        0.005,
-        0.002,
+        0.006,
+        0.001,
         -0.003,
-        -0.001,
-        -0.001,
-        0.008,
-        0.002,
-        0.001,
-        0.011,
-        0.003,
-        0.001
+        -0.008,
+        -0.015,
+        -0.01
       ],
       [
         0.0,
-        0.001,
         0.002,
+        0.0,
         0.001,
+        0.001,
+        -0.002,
+        -0.001,
         -0.0,
-        0.003,
+        -0.0,
+        -0.001,
+        -0.0,
         0.001,
         -0.001,
-        0.001,
-        0.001,
-        0.001,
-        0.002,
-        0.001,
-        0.001,
-        0.002,
-        0.0,
-        0.0
+        -0.001,
+        -0.0,
+        -0.002,
+        0.001
       ],
       [
-        0.0,
         0.001,
-        0.003,
-        0.001,
-        0.0,
         0.002,
         0.001,
+        0.001,
+        0.001,
+        -0.002,
         -0.001,
         0.001,
-        0.002,
+        0.0,
+        -0.001,
+        -0.0,
         0.001,
-        0.003,
-        0.001,
-        0.001,
-        0.002,
-        0.001,
-        0.001
+        -0.001,
+        -0.001,
+        -0.001,
+        -0.002,
+        -0.0
       ]
     ],
     "window_edges_s": [
@@ -310,15 +329,1605 @@
     ]
   },
   "ablation": {
-    "n_trials": 62,
-    "feature": 80,
-    "target_logit_diff_baseline_mean": 5.963028430938721,
-    "drop_feature": 1.1911901235580444,
-    "drop_controls_mean": 0.07782880961894989,
-    "drop_controls_sd": 0.2563004493713379,
-    "flip_rate_feature": 0.0,
-    "flip_rate_controls_mean": 0.0,
+    "n_trials": 277,
+    "feature": 178,
+    "target_logit_diff_baseline_mean": 6.143261909484863,
+    "drop_feature": 0.7573136687278748,
+    "drop_controls_mean": 0.14219291508197784,
+    "drop_controls_sd": 0.16867707669734955,
+    "flip_rate_feature": 0.0036101083032490976,
+    "flip_rate_controls_mean": 0.0003610108303249098,
     "n_controls": 20,
     "control_rule": "20 alive features closest in mean activation"
+  },
+  "superposition": {
+    "layer": "residual stream after layer 2 (final)",
+    "n_dims": 64,
+    "n_alive_features": 234,
+    "selectivity": "|held-out AUC - 0.5| of each unit's trial-mean activation (left vs right)",
+    "residual_dims_selectivity_median": 0.14595858682699114,
+    "residual_dims_selectivity_max": 0.19269400664832848,
+    "sae_features_selectivity_median": 0.10429005349126846,
+    "sae_features_selectivity_max": 0.18607703817860888,
+    "kbest_ks": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32,
+      64
+    ],
+    "kbest_balanced_acc": {
+      "residual": [
+        0.6380849767487702,
+        0.6328948901054594,
+        0.6350116928149667,
+        0.6380849767487702,
+        0.631792808694795,
+        0.637939376562402,
+        0.6433333034666284
+      ],
+      "pca": [
+        0.631880168806616,
+        0.6286904047237181,
+        0.626544481976937,
+        0.6268065623123997,
+        0.623587678192228,
+        0.6285448045373498,
+        0.6348078525540513
+      ],
+      "sae": [
+        0.6238833585706989,
+        0.6339969715161236,
+        0.6262241615669268,
+        0.6304577669859417,
+        0.6270641626421282,
+        0.6377355363014865,
+        0.6366916949653696
+      ]
+    },
+    "kbest_note": "logistic regression on the k most selective units (chosen on training subjects), held-out subjects",
+    "decoder_mean_abs_cos": 0.26971670985221863,
+    "random_mean_abs_cos": 0.09973557010035818,
+    "features_per_dim_median": 31.780555725097656,
+    "features_per_dim_note": "participation ratio of SAE-feature contributions (E[h^2] x decoder weight^2) to each dimension",
+    "caveat": "Consistent with features stored in superposition; does not prove it."
+  },
+  "feature_consistency": {
+    "rule": "same selection rule on each fold: most class-selective SAE feature on training subjects (|AUC-0.5|, ties by |Cohen d|)",
+    "folds": [
+      {
+        "fold": 1,
+        "feature": 178,
+        "favours": "left",
+        "auc_train": 3.727733245702973e-06,
+        "auc_heldout_favoured": 0.6651240513587857,
+        "window_s": [
+          0.671875,
+          2.2718749999999996
+        ],
+        "location_raw": {
+          "central_mean_abs_rho": 0.027191271941406765,
+          "edge_mean_abs_rho": 0.05434086311698178,
+          "top_electrode": "AF8",
+          "top_rho": -0.13655540985301062,
+          "top_is_edge": true
+        },
+        "auc_heldout_favoured_ica": 0.663005008646411,
+        "location_ica": {
+          "central_mean_abs_rho": 0.03235588128400563,
+          "edge_mean_abs_rho": 0.04152692861151801,
+          "top_electrode": "AF4",
+          "top_rho": -0.08999220882138924,
+          "top_is_edge": false
+        },
+        "decoder_bacc_raw": 0.6324916895893626,
+        "decoder_bacc_ica": 0.6151787074287455
+      },
+      {
+        "fold": 2,
+        "feature": 170,
+        "favours": "left",
+        "auc_train": 0.0,
+        "auc_heldout_favoured": 0.6314701508582077,
+        "window_s": [
+          0.671875,
+          2.2718749999999996
+        ],
+        "location_raw": {
+          "central_mean_abs_rho": 0.021391677804143236,
+          "edge_mean_abs_rho": 0.044365288456334924,
+          "top_electrode": "Fp2",
+          "top_rho": -0.08890695780681658,
+          "top_is_edge": true
+        },
+        "auc_heldout_favoured_ica": 0.6203192747339377,
+        "location_ica": {
+          "central_mean_abs_rho": 0.0388588356599333,
+          "edge_mean_abs_rho": 0.028180370439555503,
+          "top_electrode": "C3",
+          "top_rho": 0.08386085287617537,
+          "top_is_edge": false
+        },
+        "decoder_bacc_raw": 0.611663292363923,
+        "decoder_bacc_ica": 0.5883246138961551
+      },
+      {
+        "fold": 3,
+        "feature": 16,
+        "favours": "right",
+        "auc_train": 1.0,
+        "auc_heldout_favoured": 0.7365733482642778,
+        "window_s": [
+          0.671875,
+          2.2718749999999996
+        ],
+        "location_raw": {
+          "central_mean_abs_rho": 0.07287939057124569,
+          "edge_mean_abs_rho": 0.08945851848091296,
+          "top_electrode": "C4",
+          "top_rho": 0.13493237568317934,
+          "top_is_edge": false
+        },
+        "auc_heldout_favoured_ica": 0.7330615901455767,
+        "location_ica": {
+          "central_mean_abs_rho": 0.05799910434315515,
+          "edge_mean_abs_rho": 0.06184679927973988,
+          "top_electrode": "C4",
+          "top_rho": 0.12799543452801887,
+          "top_is_edge": false
+        },
+        "decoder_bacc_raw": 0.6768309070548713,
+        "decoder_bacc_ica": 0.6628667413213886
+      },
+      {
+        "fold": 4,
+        "feature": 243,
+        "favours": "right",
+        "auc_train": 1.0,
+        "auc_heldout_favoured": 0.7089967475158369,
+        "window_s": [
+          0.671875,
+          2.2718749999999996
+        ],
+        "location_raw": {
+          "central_mean_abs_rho": 0.041840386549994474,
+          "edge_mean_abs_rho": 0.050039095559857166,
+          "top_electrode": "TP8",
+          "top_rho": 0.07837661967824765,
+          "top_is_edge": true
+        },
+        "auc_heldout_favoured_ica": 0.7002965763796178,
+        "location_ica": {
+          "central_mean_abs_rho": 0.012815184263352807,
+          "edge_mean_abs_rho": 0.009805938853674494,
+          "top_electrode": "CP6",
+          "top_rho": 0.041198859643672245,
+          "top_is_edge": false
+        },
+        "decoder_bacc_raw": 0.6564418002455044,
+        "decoder_bacc_ica": 0.6545870778714598
+      },
+      {
+        "fold": 5,
+        "feature": 155,
+        "favours": "left",
+        "auc_train": 0.0006747156605424395,
+        "auc_heldout_favoured": 0.7444128904803062,
+        "window_s": [
+          0.671875,
+          2.2718749999999996
+        ],
+        "location_raw": {
+          "central_mean_abs_rho": 0.02131386233220636,
+          "edge_mean_abs_rho": 0.022730391709194924,
+          "top_electrode": "CP4",
+          "top_rho": -0.059851501579187345,
+          "top_is_edge": false
+        },
+        "auc_heldout_favoured_ica": 0.733663415236449,
+        "location_ica": {
+          "central_mean_abs_rho": 0.03307839194138171,
+          "edge_mean_abs_rho": 0.030176834886105994,
+          "top_electrode": "CP4",
+          "top_rho": -0.08519277493303146,
+          "top_is_edge": false
+        },
+        "decoder_bacc_raw": 0.7044079515989629,
+        "decoder_bacc_ica": 0.6952710211137177
+      }
+    ],
+    "n_folds_favour_left": 3,
+    "n_folds_top_electrode_edge": 3,
+    "n_folds_edge_gt_central": 5,
+    "topography_similarity_mean": -0.16949633699633698,
+    "timecourse_similarity_mean": 0.24425768852233887,
+    "similarity_note": "mean pairwise Spearman (8-30 Hz correlation maps) / Pearson (favoured-minus-other time course) across folds",
+    "central_electrodes": [
+      "FC3",
+      "FC1",
+      "FCz",
+      "FC2",
+      "FC4",
+      "C5",
+      "C3",
+      "C1",
+      "Cz",
+      "C2",
+      "C4",
+      "C6",
+      "CP3",
+      "CP1",
+      "CPz",
+      "CP2",
+      "CP4"
+    ],
+    "edge_electrodes": [
+      "Fp1",
+      "Fpz",
+      "Fp2",
+      "AF7",
+      "AF8",
+      "F7",
+      "F8",
+      "FT7",
+      "FT8",
+      "T7",
+      "T8",
+      "T9",
+      "T10",
+      "TP7",
+      "TP8"
+    ]
+  },
+  "artifact_control": {
+    "method": "per-subject ICA (FastICA, 20 components, fit on 1-45 Hz); removed components correlated with Fp1/Fp2 (eye proxy, MNE find_bads_eog z>3) or muscle-like (MNE find_bads_muscle, threshold 0.8 instead of the default 0.5, which flagged up to 17/20 components); same epochs, same models and SAEs, EA matrices of the uncleaned data",
+    "n_components_removed_mean": 5.673076923076923,
+    "n_components_removed_per_subject": {
+      "1": {
+        "eog": [
+          0
+        ],
+        "muscle": [
+          16,
+          17
+        ],
+        "n_removed": 3
+      },
+      "2": {
+        "eog": [
+          0
+        ],
+        "muscle": [
+          11,
+          16,
+          17,
+          19
+        ],
+        "n_removed": 5
+      },
+      "3": {
+        "eog": [
+          0,
+          2
+        ],
+        "muscle": [
+          17,
+          18,
+          19
+        ],
+        "n_removed": 5
+      },
+      "4": {
+        "eog": [
+          0,
+          3
+        ],
+        "muscle": [
+          4,
+          9,
+          14,
+          16
+        ],
+        "n_removed": 6
+      },
+      "5": {
+        "eog": [
+          0,
+          1
+        ],
+        "muscle": [
+          9,
+          18
+        ],
+        "n_removed": 4
+      },
+      "6": {
+        "eog": [
+          0
+        ],
+        "muscle": [
+          6,
+          8,
+          9,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "n_removed": 11
+      },
+      "7": {
+        "eog": [
+          0
+        ],
+        "muscle": [
+          10,
+          15
+        ],
+        "n_removed": 3
+      },
+      "8": {
+        "eog": [
+          0,
+          3
+        ],
+        "muscle": [
+          12,
+          14,
+          15,
+          17,
+          18,
+          19
+        ],
+        "n_removed": 8
+      },
+      "9": {
+        "eog": [
+          0
+        ],
+        "muscle": [
+          3,
+          4,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          16,
+          17,
+          18,
+          19
+        ],
+        "n_removed": 15
+      },
+      "10": {
+        "eog": [
+          0,
+          1
+        ],
+        "muscle": [],
+        "n_removed": 2
+      },
+      "11": {
+        "eog": [
+          0
+        ],
+        "muscle": [
+          15,
+          17,
+          18,
+          19
+        ],
+        "n_removed": 5
+      },
+      "12": {
+        "eog": [
+          0,
+          1
+        ],
+        "muscle": [
+          10,
+          12,
+          13,
+          14,
+          17,
+          19
+        ],
+        "n_removed": 8
+      },
+      "13": {
+        "eog": [
+          0
+        ],
+        "muscle": [
+          1,
+          3,
+          4,
+          8,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          19
+        ],
+        "n_removed": 12
+      },
+      "14": {
+        "eog": [
+          0
+        ],
+        "muscle": [
+          10,
+          12,
+          13,
+          14,
+          16
+        ],
+        "n_removed": 6
+      },
+      "15": {
+        "eog": [
+          0
+        ],
+        "muscle": [
+          11,
+          13
+        ],
+        "n_removed": 3
+      },
+      "16": {
+        "eog": [
+          0,
+          2
+        ],
+        "muscle": [
+          9,
+          10,
+          12,
+          16,
+          17,
+          18,
+          19
+        ],
+        "n_removed": 9
+      },
+      "17": {
+        "eog": [
+          0
+        ],
+        "muscle": [
+          4,
+          6,
+          8,
+          10,
+          11,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "n_removed": 13
+      },
+      "18": {
+        "eog": [],
+        "muscle": [
+          11,
+          12,
+          19
+        ],
+        "n_removed": 3
+      },
+      "19": {
+        "eog": [
+          0
+        ],
+        "muscle": [
+          2,
+          6,
+          7,
+          8,
+          9,
+          12,
+          13,
+          16,
+          17,
+          18
+        ],
+        "n_removed": 11
+      },
+      "20": {
+        "eog": [
+          0,
+          1
+        ],
+        "muscle": [],
+        "n_removed": 2
+      },
+      "21": {
+        "eog": [
+          0,
+          1
+        ],
+        "muscle": [
+          16
+        ],
+        "n_removed": 3
+      },
+      "22": {
+        "eog": [
+          0,
+          1
+        ],
+        "muscle": [
+          8,
+          12
+        ],
+        "n_removed": 4
+      },
+      "23": {
+        "eog": [
+          0
+        ],
+        "muscle": [
+          7,
+          10,
+          13,
+          14,
+          15,
+          17,
+          19
+        ],
+        "n_removed": 8
+      },
+      "24": {
+        "eog": [
+          2
+        ],
+        "muscle": [
+          3,
+          5,
+          7,
+          8,
+          9,
+          13,
+          14,
+          15,
+          16,
+          19
+        ],
+        "n_removed": 11
+      },
+      "25": {
+        "eog": [
+          0
+        ],
+        "muscle": [
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "n_removed": 9
+      },
+      "26": {
+        "eog": [
+          0,
+          2
+        ],
+        "muscle": [
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          19
+        ],
+        "n_removed": 9
+      },
+      "27": {
+        "eog": [
+          0
+        ],
+        "muscle": [
+          12,
+          13,
+          19
+        ],
+        "n_removed": 4
+      },
+      "28": {
+        "eog": [
+          0,
+          2
+        ],
+        "muscle": [
+          13,
+          14,
+          17
+        ],
+        "n_removed": 5
+      },
+      "29": {
+        "eog": [
+          0
+        ],
+        "muscle": [
+          5,
+          17
+        ],
+        "n_removed": 3
+      },
+      "30": {
+        "eog": [
+          1,
+          0
+        ],
+        "muscle": [
+          6,
+          16,
+          18,
+          19
+        ],
+        "n_removed": 6
+      },
+      "31": {
+        "eog": [
+          0
+        ],
+        "muscle": [
+          15
+        ],
+        "n_removed": 2
+      },
+      "32": {
+        "eog": [
+          0,
+          2
+        ],
+        "muscle": [
+          11,
+          13,
+          14,
+          16,
+          18
+        ],
+        "n_removed": 7
+      },
+      "33": {
+        "eog": [
+          0,
+          1
+        ],
+        "muscle": [
+          10,
+          11,
+          13,
+          14,
+          17
+        ],
+        "n_removed": 7
+      },
+      "34": {
+        "eog": [
+          0,
+          1
+        ],
+        "muscle": [],
+        "n_removed": 2
+      },
+      "35": {
+        "eog": [
+          0,
+          3
+        ],
+        "muscle": [
+          16
+        ],
+        "n_removed": 3
+      },
+      "36": {
+        "eog": [
+          1,
+          0
+        ],
+        "muscle": [
+          17,
+          19
+        ],
+        "n_removed": 4
+      },
+      "37": {
+        "eog": [
+          1
+        ],
+        "muscle": [
+          6,
+          9,
+          10,
+          11,
+          13,
+          14,
+          15,
+          16,
+          18
+        ],
+        "n_removed": 10
+      },
+      "38": {
+        "eog": [
+          1
+        ],
+        "muscle": [
+          9,
+          10,
+          12,
+          13,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "n_removed": 10
+      },
+      "39": {
+        "eog": [
+          0,
+          2
+        ],
+        "muscle": [
+          8,
+          10,
+          11,
+          14,
+          16,
+          17
+        ],
+        "n_removed": 8
+      },
+      "40": {
+        "eog": [
+          1
+        ],
+        "muscle": [],
+        "n_removed": 1
+      },
+      "41": {
+        "eog": [
+          0,
+          1
+        ],
+        "muscle": [
+          12,
+          15,
+          18
+        ],
+        "n_removed": 5
+      },
+      "42": {
+        "eog": [
+          0
+        ],
+        "muscle": [
+          16,
+          17,
+          18
+        ],
+        "n_removed": 4
+      },
+      "43": {
+        "eog": [
+          0,
+          1
+        ],
+        "muscle": [
+          5,
+          8,
+          9,
+          13,
+          17
+        ],
+        "n_removed": 7
+      },
+      "44": {
+        "eog": [
+          0,
+          1
+        ],
+        "muscle": [
+          17,
+          18
+        ],
+        "n_removed": 4
+      },
+      "45": {
+        "eog": [
+          0
+        ],
+        "muscle": [
+          11,
+          12,
+          13,
+          15,
+          16,
+          18,
+          19
+        ],
+        "n_removed": 8
+      },
+      "46": {
+        "eog": [
+          0
+        ],
+        "muscle": [
+          10,
+          15
+        ],
+        "n_removed": 3
+      },
+      "47": {
+        "eog": [
+          0,
+          2
+        ],
+        "muscle": [
+          14,
+          16
+        ],
+        "n_removed": 4
+      },
+      "48": {
+        "eog": [
+          0
+        ],
+        "muscle": [
+          14,
+          15,
+          16,
+          18
+        ],
+        "n_removed": 5
+      },
+      "49": {
+        "eog": [
+          0,
+          3
+        ],
+        "muscle": [
+          8,
+          10,
+          12,
+          14,
+          16,
+          17,
+          19
+        ],
+        "n_removed": 9
+      },
+      "50": {
+        "eog": [
+          0
+        ],
+        "muscle": [
+          5,
+          9,
+          10,
+          12,
+          13,
+          15,
+          18,
+          19
+        ],
+        "n_removed": 9
+      },
+      "51": {
+        "eog": [
+          0,
+          1
+        ],
+        "muscle": [
+          15
+        ],
+        "n_removed": 3
+      },
+      "52": {
+        "eog": [
+          0
+        ],
+        "muscle": [],
+        "n_removed": 1
+      },
+      "53": {
+        "eog": [
+          0,
+          1
+        ],
+        "muscle": [
+          9,
+          11,
+          13,
+          14,
+          16,
+          17,
+          18,
+          19
+        ],
+        "n_removed": 10
+      },
+      "54": {
+        "eog": [
+          0,
+          1
+        ],
+        "muscle": [
+          18
+        ],
+        "n_removed": 3
+      },
+      "55": {
+        "eog": [
+          0,
+          2
+        ],
+        "muscle": [
+          12,
+          17,
+          19
+        ],
+        "n_removed": 5
+      },
+      "56": {
+        "eog": [
+          0
+        ],
+        "muscle": [
+          9,
+          10,
+          11,
+          15,
+          16,
+          18,
+          19
+        ],
+        "n_removed": 8
+      },
+      "57": {
+        "eog": [
+          1
+        ],
+        "muscle": [
+          3,
+          8,
+          9,
+          11,
+          13,
+          14,
+          16,
+          17,
+          18
+        ],
+        "n_removed": 10
+      },
+      "58": {
+        "eog": [
+          2
+        ],
+        "muscle": [
+          5,
+          9,
+          10,
+          11,
+          12,
+          13,
+          16,
+          18,
+          19
+        ],
+        "n_removed": 10
+      },
+      "59": {
+        "eog": [
+          0,
+          1
+        ],
+        "muscle": [],
+        "n_removed": 2
+      },
+      "60": {
+        "eog": [
+          0
+        ],
+        "muscle": [
+          7,
+          13,
+          14,
+          15,
+          16,
+          18,
+          19
+        ],
+        "n_removed": 8
+      },
+      "61": {
+        "eog": [
+          0,
+          5
+        ],
+        "muscle": [
+          10,
+          12,
+          14,
+          15
+        ],
+        "n_removed": 6
+      },
+      "62": {
+        "eog": [
+          0,
+          1
+        ],
+        "muscle": [
+          18,
+          19
+        ],
+        "n_removed": 4
+      },
+      "63": {
+        "eog": [
+          0,
+          1
+        ],
+        "muscle": [
+          3,
+          5,
+          6,
+          7,
+          10,
+          11,
+          14,
+          15,
+          17,
+          18,
+          19
+        ],
+        "n_removed": 13
+      },
+      "64": {
+        "eog": [
+          0,
+          4
+        ],
+        "muscle": [
+          19
+        ],
+        "n_removed": 3
+      },
+      "65": {
+        "eog": [
+          0
+        ],
+        "muscle": [
+          15
+        ],
+        "n_removed": 2
+      },
+      "66": {
+        "eog": [
+          0
+        ],
+        "muscle": [
+          18,
+          19
+        ],
+        "n_removed": 3
+      },
+      "67": {
+        "eog": [
+          0,
+          1
+        ],
+        "muscle": [
+          2,
+          7,
+          8,
+          9,
+          10,
+          13,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "n_removed": 13
+      },
+      "68": {
+        "eog": [
+          0,
+          2
+        ],
+        "muscle": [
+          8
+        ],
+        "n_removed": 3
+      },
+      "69": {
+        "eog": [
+          1,
+          0
+        ],
+        "muscle": [
+          6,
+          10,
+          13,
+          14,
+          16,
+          17,
+          18,
+          19
+        ],
+        "n_removed": 10
+      },
+      "70": {
+        "eog": [
+          0
+        ],
+        "muscle": [
+          19
+        ],
+        "n_removed": 2
+      },
+      "71": {
+        "eog": [
+          1
+        ],
+        "muscle": [
+          7,
+          8,
+          11,
+          14,
+          18
+        ],
+        "n_removed": 6
+      },
+      "72": {
+        "eog": [],
+        "muscle": [
+          19
+        ],
+        "n_removed": 1
+      },
+      "73": {
+        "eog": [
+          0,
+          1
+        ],
+        "muscle": [
+          11,
+          14,
+          15,
+          17,
+          18,
+          19
+        ],
+        "n_removed": 8
+      },
+      "74": {
+        "eog": [
+          1
+        ],
+        "muscle": [
+          12,
+          14,
+          18
+        ],
+        "n_removed": 4
+      },
+      "75": {
+        "eog": [
+          0,
+          1
+        ],
+        "muscle": [
+          12,
+          13,
+          18,
+          19
+        ],
+        "n_removed": 6
+      },
+      "76": {
+        "eog": [
+          2
+        ],
+        "muscle": [
+          8,
+          9,
+          11,
+          16,
+          17,
+          18,
+          19
+        ],
+        "n_removed": 8
+      },
+      "77": {
+        "eog": [
+          0,
+          4
+        ],
+        "muscle": [],
+        "n_removed": 2
+      },
+      "78": {
+        "eog": [
+          0,
+          1
+        ],
+        "muscle": [
+          13,
+          18
+        ],
+        "n_removed": 4
+      },
+      "79": {
+        "eog": [
+          0
+        ],
+        "muscle": [
+          10,
+          13
+        ],
+        "n_removed": 3
+      },
+      "80": {
+        "eog": [
+          0,
+          2
+        ],
+        "muscle": [
+          15,
+          16
+        ],
+        "n_removed": 4
+      },
+      "81": {
+        "eog": [],
+        "muscle": [],
+        "n_removed": 0
+      },
+      "82": {
+        "eog": [
+          0,
+          1
+        ],
+        "muscle": [
+          12,
+          13,
+          14
+        ],
+        "n_removed": 5
+      },
+      "83": {
+        "eog": [
+          0
+        ],
+        "muscle": [
+          6,
+          9,
+          10,
+          12,
+          13,
+          14,
+          15,
+          16
+        ],
+        "n_removed": 9
+      },
+      "84": {
+        "eog": [
+          0
+        ],
+        "muscle": [],
+        "n_removed": 1
+      },
+      "85": {
+        "eog": [
+          0
+        ],
+        "muscle": [
+          6,
+          16,
+          17,
+          19
+        ],
+        "n_removed": 5
+      },
+      "86": {
+        "eog": [
+          0,
+          2
+        ],
+        "muscle": [
+          18
+        ],
+        "n_removed": 3
+      },
+      "87": {
+        "eog": [
+          1
+        ],
+        "muscle": [
+          8,
+          12,
+          14,
+          15,
+          17,
+          18
+        ],
+        "n_removed": 7
+      },
+      "90": {
+        "eog": [
+          0,
+          1
+        ],
+        "muscle": [
+          9,
+          10,
+          11,
+          13,
+          14,
+          15,
+          16,
+          18
+        ],
+        "n_removed": 10
+      },
+      "91": {
+        "eog": [],
+        "muscle": [
+          12,
+          15,
+          17,
+          18,
+          19
+        ],
+        "n_removed": 5
+      },
+      "93": {
+        "eog": [
+          0,
+          5
+        ],
+        "muscle": [],
+        "n_removed": 2
+      },
+      "94": {
+        "eog": [
+          0
+        ],
+        "muscle": [
+          12,
+          18
+        ],
+        "n_removed": 3
+      },
+      "95": {
+        "eog": [
+          0,
+          1
+        ],
+        "muscle": [
+          7,
+          11,
+          12,
+          13,
+          15,
+          19
+        ],
+        "n_removed": 8
+      },
+      "96": {
+        "eog": [
+          0,
+          3
+        ],
+        "muscle": [
+          7
+        ],
+        "n_removed": 3
+      },
+      "97": {
+        "eog": [
+          0,
+          1
+        ],
+        "muscle": [],
+        "n_removed": 2
+      },
+      "98": {
+        "eog": [],
+        "muscle": [
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          18,
+          19
+        ],
+        "n_removed": 8
+      },
+      "99": {
+        "eog": [
+          0
+        ],
+        "muscle": [
+          8,
+          9,
+          11,
+          12,
+          13,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "n_removed": 11
+      },
+      "101": {
+        "eog": [
+          1,
+          2
+        ],
+        "muscle": [
+          13,
+          17,
+          19
+        ],
+        "n_removed": 5
+      },
+      "102": {
+        "eog": [
+          0
+        ],
+        "muscle": [
+          14,
+          15,
+          16,
+          19
+        ],
+        "n_removed": 5
+      },
+      "103": {
+        "eog": [
+          3
+        ],
+        "muscle": [],
+        "n_removed": 1
+      },
+      "105": {
+        "eog": [
+          0
+        ],
+        "muscle": [],
+        "n_removed": 1
+      },
+      "106": {
+        "eog": [
+          0,
+          4
+        ],
+        "muscle": [
+          11,
+          16,
+          19
+        ],
+        "n_removed": 5
+      },
+      "107": {
+        "eog": [],
+        "muscle": [
+          5,
+          6,
+          8,
+          14,
+          16
+        ],
+        "n_removed": 5
+      },
+      "108": {
+        "eog": [
+          0,
+          1
+        ],
+        "muscle": [
+          4,
+          6,
+          8,
+          11,
+          12,
+          16,
+          17,
+          18,
+          19
+        ],
+        "n_removed": 11
+      },
+      "109": {
+        "eog": [
+          1,
+          2
+        ],
+        "muscle": [],
+        "n_removed": 2
+      }
+    },
+    "n_components_removed_range": [
+      0,
+      15
+    ],
+    "feature_auc_raw": [
+      0.6651240513587857,
+      0.6314701508582077,
+      0.7365733482642778,
+      0.7089967475158369,
+      0.7444128904803062
+    ],
+    "feature_auc_ica": [
+      0.663005008646411,
+      0.6203192747339377,
+      0.7330615901455767,
+      0.7002965763796178,
+      0.733663415236449
+    ],
+    "decoder_bacc_raw": [
+      0.6324916895893626,
+      0.611663292363923,
+      0.6768309070548713,
+      0.6564418002455044,
+      0.7044079515989629
+    ],
+    "decoder_bacc_ica": [
+      0.6151787074287455,
+      0.5883246138961551,
+      0.6628667413213886,
+      0.6545870778714598,
+      0.6952710211137177
+    ],
+    "fold1_ablation_ica": {
+      "n_trials": 282,
+      "feature": 178,
+      "target_logit_diff_baseline_mean": 5.9955034255981445,
+      "drop_feature": 0.7760825753211975,
+      "drop_controls_mean": 0.1398622691631317,
+      "drop_controls_sd": 0.16519296169281006,
+      "flip_rate_feature": 0.0035460992907801418,
+      "flip_rate_controls_mean": 0.0007092198581560283,
+      "n_controls": 20,
+      "control_rule": "20 alive features closest in mean activation"
+    },
+    "caveat": "Models were trained on uncleaned data; this tests whether the selected features depend on eye/muscle-like components, not how a model trained on cleaned data would behave."
   }
 }
