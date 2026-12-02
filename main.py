@@ -16,6 +16,8 @@
   +    ablation variants, SAE fidelity,   run_mech_extras.py  results/mech_extras.json, 3 figures
        logit lens + per-head patching,
        feature dashboard
+  +    retrain + reanalyse on ICA-       run_cleaned.py      results/cleaned.json, 2 figures
+       cleaned data
        safety unit tests                  tests/test_safety.py
 """
 import argparse, json, os, subprocess, sys
@@ -67,6 +69,11 @@ def summary(out):
             f"{v} {av[v]['drop_feature']:.2f} vs {av[v]['drop_controls_mean']:.2f} +/- {av[v]['drop_controls_sd']:.2f}" for v in ["zero", "mean", "resample"]))
         print(f"SAE fidelity: CE recovered {mx['sae_fidelity']['ce_recovered']:.2f}, bal. acc {mx['sae_fidelity']['bacc_sae']:.3f} "
               f"(clean {mx['sae_fidelity']['bacc_clean']:.3f}); logit lens {mx['logit_lens']}")
+    clp = os.path.join(out, "cleaned.json")
+    if os.path.exists(clp):
+        cl = json.load(open(clp))["decoding"]
+        print(f"Trained on ICA-cleaned data: transformer {cl['transformer_mean']:.3f} +/- {cl['transformer_sd']:.3f} | "
+              f"CSP+LDA {cl['csp_lda_mean']:.3f} +/- {cl['csp_lda_sd']:.3f}")
     ext = os.path.join(out, "extension.json")
     if os.path.exists(ext):
         e = json.load(open(ext)); fe = e["fes_replay"]; df = e["drift_forecaster"]
@@ -102,6 +109,7 @@ def main():
     run(["run_analysis.py", "--out", out, *extra])
     run(["run_sae_layer1.py", "--out", out])
     run(["run_mech_extras.py", "--out", out])
+    run(["run_cleaned.py", "--out", out])
     if not args.skip_extension:
         run(["run_extension.py", "--out", out, *extra])
     summary(out)

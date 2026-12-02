@@ -108,21 +108,27 @@ def load_eegbci_continuous(subject, runs=(4, 8, 12), sfreq=160.0, verbose=False)
     return raw.get_data(), raw.info["sfreq"], events
 
 
-def ea_matrices(X, groups, ref_mask=None):
+def ea_matrices(X, groups, ref_mask=None, pinv=False):
     """Per-subject Euclidean-alignment matrices R^-1/2 (He & Wu, 2019). Uses no labels."""
     W = {}
     for s in np.unique(groups):
         m = groups == s
         r = m if ref_mask is None else m & ref_mask
-        W[s] = ea_matrix(X[r])
+        W[s] = ea_matrix(X[r], pinv=pinv)
     return W
 
 
-def ea_matrix(Xs):
-    """Inverse square root of the mean spatial covariance of trials Xs (n, C, T)."""
+def ea_matrix(Xs, pinv=False):
+    """Inverse square root of the mean spatial covariance of trials Xs (n, C, T).
+
+    pinv=True: pseudo-inverse square root for rank-deficient data (e.g. after ICA component removal):
+    directions with eigenvalue < 1e-6 x max are set to 0 instead of being amplified."""
     Xs = Xs.astype(np.float64)
     C = np.einsum("nct,ndt->cd", Xs, Xs) / (len(Xs) * Xs.shape[-1])
     w, V = np.linalg.eigh(C)
+    if pinv:
+        keep = w > w.max() * 1e-6
+        return (V[:, keep] / np.sqrt(w[keep])) @ V[:, keep].T
     return (V / np.sqrt(np.clip(w, w.max() * 1e-10, None))) @ V.T
 
 

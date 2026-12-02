@@ -19,6 +19,7 @@ Each is compared against controls, and everything is evaluated on **subjects the
 | Decoding on 104 held-out subjects, CSP+LDA baseline | **Done** |
 | SAE on the residual stream (layers 1 and 2), fidelity check, one feature characterised | **Done** |
 | Same analysis repeated in all 5 folds; ICA artifact re-test | **Done** |
+| Decoder, baseline and SAE analysis retrained on ICA-cleaned data | **Done** |
 | Activation patching (layer × time; per head / MLP) with same-class controls; logit lens | **Done** |
 | Feature ablation (zero / mean / resample) vs 20 matched controls | **Done** |
 | Superposition test | **Done (negative result)** |
@@ -119,6 +120,34 @@ Zeroing shows a specific effect. With in-distribution ablation the effect is wit
 - **Edge correlations were partly artifact:** edge sites outweigh central sites in 5 of 5 folds before cleaning, and in 2 of 5 after.
 - **Features differ across folds:** their topographies do not match (mean similarity −0.17), and their time courses match only weakly (0.24). Every model has a robust class-selective feature, but not the same one.
 
+### 5b. Models trained on ICA-cleaned data (`run_cleaned.py`)
+
+The transformer, CSP+LDA and the SAE analysis were retrained on the cleaned data: same ICA, folds, seeds and settings, with the alignment estimated on the cleaned data (pseudo-inverse, because ICA removal lowers the rank).
+
+| Decoding | Uncleaned | ICA-cleaned |
+|---|---|---|
+| Transformer | 0.656 ± 0.033 | **0.635 ± 0.019** |
+| CSP + LDA | 0.691 ± 0.021 | **0.686 ± 0.021** |
+
+| Fold | Feature | AUC | Top electrode | Sensorimotor correlation |
+|---|---|---|---|---|
+| 1 | #214 (right) | 0.66 | T10 | μ at C3 −0.05 |
+| 2 | #231 (right) | 0.65 | **C3** | μ at C3 −0.09 |
+| 3 | #255 (right) | 0.70 | **C5** | β at C3 −0.08 |
+| 4 | #201 (left) | 0.67 | **C5** | μ at C3 +0.04 |
+| 5 | #246 (left) | 0.67 | **CP4** | μ at C4 −0.06 |
+
+- **Decoding is preserved**, so the decoders do not depend mainly on eye or muscle components.
+- **The features move to the sensorimotor strip:**
+  - top electrode at an edge site in 1 of 5 folds, down from 3 of 5;
+  - edge sites outweigh central ones in 1 of 5 folds, down from 5 of 5.
+- **The signs match contralateral μ/β desynchronisation in 5 of 5 folds**, but the correspondence is weak (|ρ| ≤ 0.09).
+- **Fold-1 cleaned model (feature #214):**
+  - above chance in 15 of 21 subjects;
+  - zero ablation 1.9 SD above controls;
+  - mean and resample ablation within the control range;
+  - logit lens unchanged (0.615 → 0.620 → 0.619).
+
 ### 6. Superposition test (negative result)
 
 | | Layer 1 | Layer 2 |
@@ -196,13 +225,15 @@ The loop runs in real time with every limit held. The decoder and rest detector 
 | `fig_components.png` | Logit lens; per-head/MLP patching and mean-ablation |
 | `fig_ablation.png` | Zero ablation of #178 vs controls |
 | `fig_ablation_variants.png` | Zero / mean / resample ablation vs controls |
+| `fig_cleaned_comparison.png` | Cleaned-data models: decoding, edge-minus-central correlation per fold, fold-1 feature spectrum |
+| `fig_cleaned_features.png` | Each cleaned-data model's feature: topography and AUC |
 | `fig_superposition.png` | Superposition test, layer 2 |
 | `fig_superposition_layers.png` | Superposition test, layers 1 and 2 |
 | `fig_fes_replay.png` | Cue-locked FES replay vs threshold |
 | `fig_realtime.png` | 90 s of the simulated real-time loop for one held-out subject |
 | `fig_drift.png` | Drift-forecast error, LSTM vs baselines |
 
-All numbers are in `results/results.json`, `sae_layer1.json`, `mech_extras.json` and `extension.json`. The fold models are in `results/models/`.
+All numbers are in `results/results.json`, `sae_layer1.json`, `mech_extras.json`, `cleaned.json` and `extension.json`. The fold models are in `results/models/` (uncleaned) and `results/models_clean/` (ICA-cleaned).
 
 ---
 
@@ -210,7 +241,7 @@ All numbers are in `results/results.json`, `sae_layer1.json`, `mech_extras.json`
 
 ```bash
 pip install -r requirements.txt
-python main.py            # tests + all stages + summary (about 3.5 h on a 16-core CPU; downloads ~1 GB on first run)
+python main.py            # tests + all stages + summary (about 5 h on a 16-core CPU; downloads ~1 GB on first run)
 python main.py --quick    # fast check on 10 subjects (numbers not for reporting)
 python -m pytest tests    # safety tests only
 ```
@@ -220,7 +251,8 @@ Results are reproducible: the same seeds give the same per-fold accuracies. Late
 ## Repository layout
 
 ```text
-main.py                    entry point: tests -> run_analysis -> run_sae_layer1 -> run_mech_extras -> run_extension -> summary
+main.py                    entry point: tests -> run_analysis -> run_sae_layer1 -> run_mech_extras -> run_cleaned -> run_extension -> summary
+run_cleaned.py             transformer, CSP+LDA and SAE analysis retrained on ICA-cleaned data
 run_analysis.py            decoding, SAE, patching, ablation, superposition test, 5-fold feature consistency, ICA re-test
 run_sae_layer1.py          layer-1 SAE: superposition test, feature, ablation
 run_mech_extras.py         ablation variants, SAE fidelity, logit lens, per-head/MLP patching, feature dashboard
@@ -244,8 +276,8 @@ legacy/                    original untrained prototype, kept for reference only
 
 - **Decoder:** the transformer is slightly below CSP+LDA.
 - **Fold 1 only for the detailed analyses:** the SAE dashboard, patching and component analyses use the fold-1 model. The consistency and ICA checks cover all 5 folds.
-- **ICA threshold:** the muscle threshold was set stricter than MNE's default, and up to 15 of 20 components were removed in noisy subjects.
-- **Training data:** models were trained on uncleaned data.
+- **ICA threshold:** the muscle threshold was set stricter than MNE's default, and up to 15 of 20 components were removed in noisy subjects. With no real EOG or EMG channels, some artifact may remain.
+- **Training data:** the headline models were trained on uncleaned data. The cleaned-data models (section 5b) are reported alongside them.
 - **Simulation only:** everything closed-loop is simulation or software. The stream does not respond to stimulation, and the tDCS policy is a placeholder.
 - **No fatigue data:** EEGMMIDB has no fatigue ratings.
 
